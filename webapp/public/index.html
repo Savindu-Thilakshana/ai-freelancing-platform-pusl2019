@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Freelancing Platform</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <h1>AI Projects and Services Freelancing Platform</h1>
+    <section>
+      <h2>Welcome</h2>
+      <p>This platform connects clients who need AI work with freelancers who have AI skills.</p>
+      <ul>
+        <li><a href="freelancers.html">Freelancers</a> - register freelancers and add their AI skills</li>
+        <li><a href="projects.html">Projects</a> - clients, projects and the skills each project needs</li>
+        <li><a href="proposals.html">Proposals</a> - submit proposals and accept one to create an assignment</li>
+        <li><a href="payments.html">Payments and Reviews</a> - record payments and add reviews</li>
+        <li><a href="reports.html">Reports</a> - summaries from the database views and procedures</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Database status</h2>
+      <div id="msg" class="msg"></div>
+      <button onclick="checkDb()">Test database connection</button>
+    </section>
+  </main>
+  <script src="app.js"></script>
+  <script>
+
+    async function checkDb() {
+      try {
+        const rows = await api('/api/freelancers');
+        showMsg('Connected. Freelancers in database: ' + rows.length, false);
+      } catch (e) { showMsg('Connection problem: ' + e.message, true); }
+    }
+  </script>
+</body>
+</html>
