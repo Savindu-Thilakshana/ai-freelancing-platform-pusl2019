@@ -13,14 +13,11 @@ router.get('/project-payments',   fromView('vw_ProjectPaymentSummary', 'Assignme
 router.get('/service-revenue',    fromView('vw_ServiceRevenueReport', 'TotalPaid DESC'));
 router.get('/freelancer-projects',fromView('vw_FreelancerProjectSummary', 'FreelancerID'));
 
-
 router.get('/skills', wrap(async (req, res) => {
   const pool = await getPool();
   const r = await pool.request().query('SELECT SkillID, SkillName FROM AISkill ORDER BY SkillName');
   res.json(r.recordset);
 }));
-
-
 router.get('/revenue', wrap(async (req, res) => {
   const pool = await getPool();
   const r = await pool.request()
@@ -41,7 +38,6 @@ router.get('/freelancers-by-skill', wrap(async (req, res) => {
 
 module.exports = router;
 const { sql, getPool, wrap } = require('../db');
-
 
 const fromView = (viewName, orderBy) => wrap(async (req, res) => {
   const pool = await getPool();
