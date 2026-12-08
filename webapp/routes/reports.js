@@ -1,4 +1,3 @@
-const router = require('express').Ro  
 const router = require('express').Router();
 const { sql, getPool, wrap } = require('../db');
 
@@ -18,6 +17,7 @@ router.get('/skills', wrap(async (req, res) => {
   const r = await pool.request().query('SELECT SkillID, SkillName FROM AISkill ORDER BY SkillName');
   res.json(r.recordset);
 }));
+
 router.get('/revenue', wrap(async (req, res) => {
   const pool = await getPool();
   const r = await pool.request()
@@ -26,6 +26,7 @@ router.get('/revenue', wrap(async (req, res) => {
     .execute('dbo.sp_PaymentRevenueReport');
   res.json(r.recordset);
 }));
+
 
 router.get('/freelancers-by-skill', wrap(async (req, res) => {
   const pool = await getPool();
