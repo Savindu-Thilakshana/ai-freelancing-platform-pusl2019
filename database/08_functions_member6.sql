@@ -1,8 +1,3 @@
-
-   File   : 08_functions_member6.sql          Owner: Member 6
-   Purpose: Three user-defined functions (scalar).
-   Run    : AFTER 07.
-   ===================================================================== */
 USE AIFreelancingDB;
 GO
 
