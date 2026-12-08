@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <h1>Reports</h1>
+    <div id="msg" class="msg"></div>
+
+    <section>
+      <h2>Find freelancers by skill</h2>
+      <div class="form-grid">
+        <select id="skillId"></select>
+        <input id="minYears" type="number" value="0" placeholder="Minimum years">
+      </div>
+      <button onclick="searchFreelancers()">Search</button>
+      <div id="skillResult"></div>
+    </section>
+
+    <section>
+      <h2>Monthly revenue</h2>
+      <div class="form-grid">
+        <input id="fromDate" type="date" value="2026-01-01">
+        <input id="toDate" type="date" value="2026-12-31">
+      </div>
+      <button onclick="loadRevenue()">Show revenue</button>
+      <div id="revenueTable"></div>
+    </section>
+
+    <section><h2>Client project summary</h2><div id="clientSummary"></div></section>
+    <section><h2>Payment progress per assignment</h2><div id="projectPayments"></div></section>
+    <section><h2>Revenue per AI service</h2><div id="serviceRevenue"></div></section>
+    <section><h2>Freelancer and project summary</h2><div id="freelancerProjects"></div></section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    async function loadAll() {
+      try {
+        await loadSelect('skillId', '/api/reports/skills', 'SkillID', 'SkillName');
+        renderTable('clientSummary', await api('/api/reports/client-summary'));
+        renderTable('projectPayments', await api('/api/reports/project-payments'));
+        renderTable('serviceRevenue', await api('/api/reports/service-revenue'));
+        renderTable('freelancerProjects', await api('/api/reports/freelancer-projects'));
+        loadRevenue();
+      } catch (e) { showMsg(e.message, true); }
+    }
+
+    async function loadRevenue() {
+      try {
+        renderTable('revenueTable', await api('/api/reports/revenue?from=' + val('fromDate') + '&to=' + val('toDate')));
+      } catch (e) { showMsg(e.message, true); }
+    }
+
+    async function searchFreelancers() {
+      try {
+        renderTable('skillResult', await api('/api/reports/freelancers-by-skill?skillId=' +
+          val('skillId') + '&minYears=' + (val('minYears') || 0)));
+      } catch (e) { showMsg(e.message, true); }
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>
+
+
