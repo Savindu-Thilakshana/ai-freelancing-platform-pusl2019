@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Freelancers</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <h1>Freelancers</h1>
+    <div id="msg" class="msg"></div>
+
+    <section>
+      <h2>Register a freelancer</h2>
+      <div class="form-grid">
+        <input id="firstName" placeholder="First name">
+        <input id="lastName" placeholder="Last name">
+        <input id="email" placeholder="Email">
+        <input id="phone" placeholder="Phone (optional)">
+        <input id="country" placeholder="Country">
+        <input id="hourlyRate" type="number" step="0.01" placeholder="Hourly rate">
+        <input id="experienceYears" type="number" placeholder="Years of experience">
+        <input id="bio" placeholder="Short bio (optional)">
+      </div>
+      <button onclick="addFreelancer()">Add freelancer</button>
+    </section>
+
+    <section>
+      <h2>Add a skill to a freelancer</h2>
+      <div class="form-grid">
+        <select id="skillFreelancer"></select>
+        <select id="skillId"></select>
+        <select id="level">
+          <option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Expert</option>
+        </select>
+        <input id="years" type="number" placeholder="Years with this skill">
+      </div>
+      <button onclick="addSkill()">Add skill</button>
+    </section>
+
+    <section><h2>All freelancers</h2><div id="freelancerTable"></div></section>
+    <section><h2>Freelancer skills</h2><div id="skillLinkTable"></div></section>
+    <section><h2>AI services offered on the platform</h2><div id="serviceTable"></div></section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    async function loadAll() {
+      try {
+        renderTable('freelancerTable', await api('/api/freelancers'));
+        renderTable('skillLinkTable', await api('/api/freelancers/skill-links'));
+        renderTable('serviceTable', await api('/api/freelancers/services'));
+        await loadSelect('skillFreelancer', '/api/freelancers', 'FreelancerID', 'Name');
+        await loadSelect('skillId', '/api/freelancers/skills', 'SkillID', 'SkillName');
+      } catch (e) { showMsg(e.message, true); }
+    }
+
+    async function addFreelancer() {
+      try {
+        await api('/api/freelancers', 'POST', {
+          firstName: val('firstName'), lastName: val('lastName'), email: val('email'),
+          phone: val('phone'), country: val('country'), bio: val('bio'),
+          hourlyRate: Number(val('hourlyRate')), experienceYears: Number(val('experienceYears'))
+        });
+        showMsg('Freelancer added.', false);
+        loadAll();
+      } catch (e) { showMsg(e.message, true); }
+    }
+
+    async function addSkill() {
+      try {
+        await api('/api/freelancers/' + val('skillFreelancer') + '/skills', 'POST', {
+          skillId: Number(val('skillId')), level: val('level'), years: Number(val('years'))
+        });
+        showMsg('Skill added.', false);
+        loadAll();
+      } catch (e) { showMsg(e.message, true); }
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>
