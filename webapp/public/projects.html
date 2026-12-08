@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    
+    <h1>Clients and Projects</h1>
+    <div id="msg" class="msg"></div>
+
+    <section>
+      <h2>Post a new project</h2>
+      <div class="form-grid">
+        <select id="clientId"></select>
+        <select id="serviceId"></select>
+        <input id="title" placeholder="Project title">
+        <input id="budget" type="number" step="0.01" placeholder="Budget">
+        <input id="deadline" type="date">
+        <input id="description" placeholder="Description (optional)">
+      </div>
+      <button onclick="addProject()">Post project</button>
+    </section>
+
+    <section>
+      <h2>Add a required skill to a project</h2>
+      <div class="form-grid">
+        <select id="reqProject"></select>
+        <select id="reqSkill"></select>
+        <input id="reqYears" type="number" placeholder="Minimum years">
+        <select id="reqMandatory"><option value="1">Mandatory</option><option value="0">Optional</option></select>
+      </div>
+      <button onclick="addRequirement()">Add requirement</button>
+    </section>
+
+    <section><h2>Projects</h2><div id="projectTable"></div></section>
+    <section><h2>Project requirements</h2><div id="reqTable"></div></section>
+    <section><h2>Clients</h2><div id="clientTable"></div></section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    async function loadAll() {
+      try {
+        renderTable('projectTable', await api('/api/projects'));
+        renderTable('reqTable', await api('/api/projects/requirements'));
+        renderTable('clientTable', await api('/api/projects/clients'));
+        await loadSelect('clientId', '/api/projects/clients', 'ClientID', 'ClientName');
+        await loadSelect('serviceId', '/api/projects/services', 'ServiceID', 'ServiceName', '(no listed service)');
+        await loadSelect('reqProject', '/api/projects', 'ProjectID', 'Title');
+        await loadSelect('reqSkill', '/api/projects/skills', 'SkillID', 'SkillName');
+      } catch (e) { showMsg(e.message, true); }
+    }
+
+
+    async function addProject() {
+      
+        try {
+        await api('/api/projects', 'POST', {
+          clientId: Number(val('clientId')),
+          serviceId: val('serviceId') ? Number(val('serviceId')) : null,
+          title: val('title'), description: val('description'),
+          budget: Number(val('budget')), deadline: val('deadline')
+        });
+        showMsg('Project posted.', false);
+        loadAll();
+      } catch (e) { showMsg(e.message, true); }
+    }
+
+    async function addRequirement() {
+      try {
+        await api('/api/projects/' + val('reqProject') + '/requirements', 'POST', {
+          skillId: Number(val('reqSkill')), minYears: Number(val('reqYears')),
+          mandatory: val('reqMandatory') === '1'
+        });
+        showMsg('Requirement added.', false);
+        loadAll();
+      } catch (e) { showMsg(e.message, true); }
+    }
+
+    loadAll();
+    
+  </script>
+</body>
+</html>
