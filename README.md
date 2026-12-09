@@ -7,8 +7,8 @@ A SQL Server database plus a small Node.js web app for an AI freelancing platfor
 |---|---|---|
 | 1  | _R.M.Nadun Sachintha_| Repo, database setup, web app base, testing |
 | 2 | _L.I Peris_ | Freelancers, skills, services |
-| 3 | _M.V.D.Nadinth Dulwan_ | Clients, projects, requirements |
-| 4 | _Savidu Thilakshana_ | Proposals, assignments, triggers |
+| 3 | _M.V.D.Nadith Dulwan_ | Clients, projects, requirements |
+| 4 | _Savindu Thilakshana_ | Proposals, assignments, triggers |
 | 5 | _Jayen Chamal Kularathne_ | Payments, reviews, stored procedures |
 | 6 | _G.W.S.Y.Jayawardana_ | Functions, views, reports |
 
