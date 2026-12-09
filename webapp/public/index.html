@@ -9,33 +9,56 @@
 <body>
   <nav id="nav"></nav>
   <main>
+    <!-- Owner: Member 4 (Leader) -->
     <h1>AI Projects and Services Freelancing Platform</h1>
+    <p class="page-sub">Connect clients who need AI work with freelancers who have the right AI skills.</p>
+
+    <div class="stats">
+      <div class="stat"><span>Freelancers</span><strong id="statFreelancers">-</strong></div>
+      <div class="stat"><span>Projects</span><strong id="statProjects">-</strong></div>
+      <div class="stat"><span>Proposals</span><strong id="statProposals">-</strong></div>
+      <div class="stat"><span>Payments</span><strong id="statPayments">-</strong></div>
+    </div>
+
     <section>
-      <h2>Welcome</h2>
-      <p>This platform connects clients who need AI work with freelancers who have AI skills.</p>
-      <ul>
-        <li><a href="freelancers.html">Freelancers</a> - register freelancers and add their AI skills</li>
-        <li><a href="projects.html">Projects</a> - clients, projects and the skills each project needs</li>
-        <li><a href="proposals.html">Proposals</a> - submit proposals and accept one to create an assignment</li>
-        <li><a href="payments.html">Payments and Reviews</a> - record payments and add reviews</li>
-        <li><a href="reports.html">Reports</a> - summaries from the database views and procedures</li>
-      </ul>
+      <h2>Where would you like to go?</h2>
+      <div class="home-grid">
+        <a class="home-card" href="freelancers.html"><span class="step">1</span><strong>Freelancers</strong><span class="desc">Register freelancers and add their AI skills</span></a>
+        <a class="home-card" href="projects.html"><span class="step">2</span><strong>Projects</strong><span class="desc">Clients, projects and the skills each project needs</span></a>
+        <a class="home-card" href="proposals.html"><span class="step">3</span><strong>Proposals</strong><span class="desc">Submit proposals and accept one to create an assignment</span></a>
+        <a class="home-card" href="payments.html"><span class="step">4</span><strong>Payments and Reviews</strong><span class="desc">Record payments and add reviews</span></a>
+        <a class="home-card" href="reports.html"><span class="step">5</span><strong>Reports</strong><span class="desc">Summaries from the database views and procedures</span></a>
+      </div>
     </section>
+
     <section>
       <h2>Database status</h2>
-      <div id="msg" class="msg"></div>
-      <button onclick="checkDb()">Test database connection</button>
+      <div class="status-row">
+        <button onclick="loadHome()">Check connection</button>
+        <div id="msg" class="msg"></div>
+      </div>
     </section>
   </main>
+
   <script src="app.js"></script>
   <script>
-
-    async function checkDb() {
-      try {
-        const rows = await api('/api/freelancers');
-        showMsg('Connected. Freelancers in database: ' + rows.length, false);
-      } catch (e) { showMsg('Connection problem: ' + e.message, true); }
+    // Loads the four numbers and checks that the database answers
+    async function loadHome() {
+      const targets = [
+        ['statFreelancers', '/api/freelancers'],
+        ['statProjects', '/api/projects'],
+        ['statProposals', '/api/proposals'],
+        ['statPayments', '/api/payments']
+      ];
+      const results = await Promise.allSettled(targets.map(t => api(t[1])));
+      results.forEach((r, i) => {
+        document.getElementById(targets[i][0]).textContent = r.status === 'fulfilled' ? r.value.length : '-';
+      });
+      if (results.some(r => r.status === 'fulfilled')) showMsg('Connected to the database.', false);
+      else showMsg('Connection problem: ' + results[0].reason.message, true);
     }
+
+    loadHome();
   </script>
 </body>
 </html>
